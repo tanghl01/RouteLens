@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 833" width="1180" height="833" role="img" aria-labelledby="t d"><title id="t">渠道分配与故障处理</title><desc id="d">主组按比例分流，满载转至同组其他渠道，整组不可用再检查备用组。已输出后中断则等待核对。</desc><style>text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+<rect x="0" y="0" width="1180" height="833" rx="20" fill="#f5f8fd" stroke="none" stroke-width="1.8" />
+<text x="32" y="54" font-size="31" fill="#102a49" font-weight="700" text-anchor="start">一个模型有多条渠道时，流量怎么分？</text>
+<text x="1144" y="51" font-size="20" fill="#425c79" font-weight="550" text-anchor="end">策略示例  /  非线上数据</text>
+<rect x="34" y="84" width="1112" height="79" rx="14" fill="#102a49" stroke="none" stroke-width="1.8" />
+<text x="590" y="133" font-size="24" fill="white" font-weight="650" text-anchor="middle">已选定模型　·　仅保留有权限、有预算、可接单的渠道</text>
+<path d="M590 164V198" stroke="#647f9f" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M583 191l7 7 7 -7" stroke="#647f9f" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="34" y="202" width="1112" height="255" rx="16" fill="#fff" stroke="#c6d6ed" stroke-width="1.8" />
+<text x="65" y="246" font-size="24" fill="#102a49" font-weight="700" text-anchor="start">第一优先级　主渠道组</text>
+<text x="1111" y="245" font-size="20" fill="#1854cc" font-weight="650" text-anchor="end">平滑加权轮询</text>
+<rect x="65" y="270" width="1048" height="67" rx="12" fill="#b9d3ff" stroke="none" stroke-width="1.8" />
+<path d="M77 270H903V337H77Q65 337 65 325V282Q65 270 77 270Z" fill="#1959cd"/>
+<text x="477" y="312" font-size="26" fill="white" font-weight="700" text-anchor="middle">渠道 A　80%</text>
+<text x="1007" y="312" font-size="24" fill="#102a49" font-weight="700" text-anchor="middle">渠道 B　20%</text>
+<text x="65" y="385" font-size="22" fill="#102a49" font-weight="650" text-anchor="start">A 满载或被限流</text>
+<path d="M253 377H294" stroke="#7594b2" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M287 370l7 7 -7 7" stroke="#647f9f" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="320" y="385" font-size="22" fill="#425c79" font-weight="500" text-anchor="start">同组的 B 仍有容量，后续请求交给 B。</text>
+<text x="65" y="425" font-size="22" fill="#102a49" font-weight="650" text-anchor="start">A 与 B 均不可用</text>
+<path d="M253 417H294" stroke="#7594b2" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M287 410l7 7 -7 7" stroke="#647f9f" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="320" y="425" font-size="22" fill="#425c79" font-weight="500" text-anchor="start">进入备用组，重新核对授权、价格与可用容量。</text>
+<path d="M590 458V488" stroke="#006e64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M583 481l7 7 7 -7" stroke="#006e64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="34" y="492" width="1112" height="78" rx="13" fill="#e5f5f1" stroke="#a8dbd2" stroke-width="1.8" />
+<text x="64" y="540" font-size="23" fill="#006e64" font-weight="700" text-anchor="start">第二优先级　备用渠道</text>
+<text x="1108" y="540" font-size="22" fill="#006e64" font-weight="550" text-anchor="end">无合规候选就拒绝，不扩大授权范围。</text>
+<text x="35" y="627" font-size="23" fill="#102a49" font-weight="700" text-anchor="start">请求发出后</text>
+<path d="M198 620H1144" stroke="#d8e3f1" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="34" y="657" width="353" height="148" rx="13" fill="#fff" stroke="#d8e2f0" stroke-width="1.8" />
+<text x="56" y="697" font-size="22" fill="#1854cc" font-weight="700" text-anchor="start">明确拒绝且未计费</text>
+<text x="56" y="737" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">确认无输出的 429 / 503</text>
+<text x="56" y="772" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">在尝试上限内换另一条渠道</text>
+<rect x="413" y="657" width="353" height="148" rx="13" fill="#fff" stroke="#d8e2f0" stroke-width="1.8" />
+<text x="435" y="697" font-size="22" fill="#935418" font-weight="700" text-anchor="start">已经输出或结果未知</text>
+<text x="435" y="737" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">不重发，不拼接第二份回答</text>
+<text x="435" y="772" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">保留预留金额，等待账单核对</text>
+<rect x="792" y="657" width="354" height="148" rx="13" fill="#fff" stroke="#d8e2f0" stroke-width="1.8" />
+<text x="814" y="697" font-size="22" fill="#006e64" font-weight="700" text-anchor="start">渠道冷却结束</text>
+<text x="814" y="737" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">只放行一个恢复请求</text>
+<text x="814" y="772" font-size="19.5" fill="#425c79" font-weight="500" text-anchor="start">成功后恢复，失败则延长冷却</text>
+</svg>

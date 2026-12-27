@@ -1,0 +1,110 @@
+# Standalone stack. No shared credentials, databases or networks with New API.
+name: routelens-sub2api
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  sub2api:
+    image: weishaw/sub2api:0.2.32@sha256:5d83d9cb6393b9c1139b73727cae542f5ee3b9a91133022c2a9d7297e257b426
+    restart: unless-stopped
+    logging: *logs
+    ports:
+      - "127.0.0.1:${S2_PORT:-18081}:8080"
+    networks: [gateway, storage]
+    volumes:
+      - app_data:/app/data
+    environment:
+      AUTO_SETUP: "true"
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8080"
+      SERVER_MODE: release
+      RUN_MODE: standard
+      TZ: Asia/Shanghai
+      ADMIN_EMAIL: "${S2_ADMIN_EMAIL:?Set S2_ADMIN_EMAIL in .env}"
+      ADMIN_PASSWORD: "${S2_ADMIN_PASSWORD:?Set S2_ADMIN_PASSWORD in .env}"
+      JWT_SECRET: "${S2_JWT_SECRET:?Set S2_JWT_SECRET in .env}"
+      TOTP_ENCRYPTION_KEY: "${S2_TOTP_KEY:?Set S2_TOTP_KEY in .env}"
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USER: sub2api
+      DATABASE_DBNAME: sub2api
+      DATABASE_PASSWORD: "${S2_DB_PASSWORD:?Set S2_DB_PASSWORD in .env}"
+      DATABASE_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_PASSWORD: "${S2_REDIS_PASSWORD:?Set S2_REDIS_PASSWORD in .env}"
+      REDIS_ENABLE_TLS: "false"
+      SECURITY_URL_ALLOWLIST_ALLOW_INSECURE_HTTP: "false"
+      SECURITY_URL_ALLOWLIST_ALLOW_PRIVATE_HOSTS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      start_period: 90s
+      interval: 15s
+      timeout: 8s
+      retries: 8
+
+  postgres:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    logging: *logs
+    networks: [storage]
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment:
+      PGDATA: /var/lib/postgresql/18/docker
+      POSTGRES_USER: sub2api
+      POSTGRES_DB: sub2api
+      POSTGRES_PASSWORD: "${S2_DB_PASSWORD:?Set S2_DB_PASSWORD in .env}"
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sub2api", "-d", "sub2api", "-h", "127.0.0.1"]
+      start_period: 25s
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    logging: *logs
+    networks: [storage]
+    volumes:
+      - redis_data:/data
+    environment:
+      REDISCLI_AUTH: "${S2_REDIS_PASSWORD:?Set S2_REDIS_PASSWORD in .env}"
+    # Keep the password out of the redis-server process arguments.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        exec /usr/local/bin/docker-entrypoint.sh redis-server - <<EOF
+        appendonly yes
+        appendfsync everysec
+        requirepass "$${REDISCLI_AUTH}"
+        EOF
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      start_period: 10s
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+networks:
+  gateway: {}
+  storage:
+    internal: true
+
+volumes:
+  app_data: {}
+  postgres_data: {}
+  redis_data: {}

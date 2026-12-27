@@ -1,0 +1,8 @@
+# Only these source files belong in this deployment directory.
+*
+!.gitignore
+!README.md
+!compose.yaml
+!init_env.py
+!.env.example
+!check.py

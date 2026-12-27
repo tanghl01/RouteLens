@@ -1,0 +1,175 @@
+{
+  "currency": "CNY",
+  "lease_seconds": 180,
+  "failure_threshold": 2,
+  "cooldown_seconds": 30,
+  "max_attempts": 2,
+  "models": {
+    "code-pro": {
+      "context": 65536,
+      "quality": {
+        "code": 98,
+        "chat": 85,
+        "long": 87
+      }
+    },
+    "general": {
+      "context": 32768,
+      "quality": {
+        "code": 78,
+        "chat": 94,
+        "long": 86
+      }
+    },
+    "local-chat": {
+      "context": 4096,
+      "quality": {
+        "code": 66,
+        "chat": 78,
+        "long": 64
+      }
+    }
+  },
+  "channels": {
+    "primary-a": {
+      "gateway": "newapi",
+      "state": "active",
+      "local": false,
+      "priority": 0,
+      "weight": 80,
+      "concurrency": 40,
+      "rpm": 600,
+      "offers": {
+        "code-pro": {
+          "input": "2.50",
+          "output": "10.00"
+        },
+        "general": {
+          "input": "0.80",
+          "output": "3.20"
+        }
+      },
+      "reserved_interactive": 8
+    },
+    "primary-b": {
+      "gateway": "newapi",
+      "state": "active",
+      "local": false,
+      "priority": 0,
+      "weight": 20,
+      "concurrency": 12,
+      "rpm": 180,
+      "offers": {
+        "code-pro": {
+          "input": "2.50",
+          "output": "10.00"
+        },
+        "general": {
+          "input": "0.80",
+          "output": "3.20"
+        }
+      },
+      "reserved_interactive": 2
+    },
+    "standby": {
+      "gateway": "sub2api",
+      "state": "active",
+      "local": false,
+      "priority": 1,
+      "weight": 100,
+      "concurrency": 16,
+      "rpm": 240,
+      "offers": {
+        "code-pro": {
+          "input": "3.00",
+          "output": "12.00"
+        },
+        "general": {
+          "input": "1.00",
+          "output": "4.00"
+        }
+      },
+      "reserved_interactive": 4
+    },
+    "on-prem": {
+      "gateway": "newapi",
+      "state": "active",
+      "local": true,
+      "priority": 0,
+      "weight": 100,
+      "concurrency": 1,
+      "rpm": 20,
+      "offers": {
+        "local-chat": {
+          "input": "0.00",
+          "output": "0.00"
+        }
+      },
+      "reserved_interactive": 0
+    }
+  },
+  "projects": {
+    "workspace": {
+      "channels": [
+        "primary-a",
+        "primary-b",
+        "standby",
+        "on-prem"
+      ],
+      "models": [
+        "general",
+        "code-pro",
+        "local-chat"
+      ],
+      "allow_external": true,
+      "profile": "quality",
+      "distribution": "weighted",
+      "min_quality": 60,
+      "monthly_cny": "1600",
+      "per_request_cny": "1",
+      "concurrency": 24,
+      "rpm": 380,
+      "workload": "interactive",
+      "economy_at_percent": 85
+    },
+    "batch": {
+      "channels": [
+        "primary-a",
+        "primary-b",
+        "standby"
+      ],
+      "models": [
+        "general",
+        "code-pro"
+      ],
+      "allow_external": true,
+      "profile": "economy",
+      "distribution": "least_busy",
+      "min_quality": 75,
+      "monthly_cny": "480",
+      "per_request_cny": "0.25",
+      "concurrency": 6,
+      "rpm": 80,
+      "workload": "batch",
+      "economy_at_percent": 0
+    },
+    "internal": {
+      "channels": [
+        "on-prem"
+      ],
+      "models": [
+        "local-chat"
+      ],
+      "allow_external": false,
+      "profile": "quality",
+      "distribution": "weighted",
+      "min_quality": 60,
+      "monthly_cny": "0",
+      "per_request_cny": "0",
+      "concurrency": 1,
+      "rpm": 15,
+      "workload": "interactive",
+      "economy_at_percent": 0
+    }
+  }
+}

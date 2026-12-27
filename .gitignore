@@ -12,3 +12,16 @@ __pycache__/
 .idea/
 .vscode/
 Thumbs.db
+
+# Deployment configuration and billing exports contain private data.
+policies/*.json
+!policies/*.example.json
+*.sqlite3*
+*.csv
+*.jsonl
+var/
+secrets/
+# Older UI screenshots are kept only in the local working copy.
+docs/compare.png
+docs/expanded.png
+docs/mask.png
