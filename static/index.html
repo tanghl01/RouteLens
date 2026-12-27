@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteLens · New API 调度诊断台</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1759ea"/>
+    <path d="M9 20h7c7 0 5-10 14-10m-14 10c7 0 5 10 14 10" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="10" cy="20" r="3.7" fill="white"/><circle cx="30" cy="10" r="3.4" fill="#9ceef6"/>
+    <circle cx="30" cy="30" r="3.4" fill="#9ceef6"/></svg>RouteLens</div>
+  <span class="brand">New API 调度诊断台</span>
+  <span class="offline"><i></i>离线推演</span>
+  <button id="open" class="text">使用说明</button>
+</div></header>
+<main class="wrap">
+  <div class="intro"><div>
+    <h1>同一道题，为什么选了不同的模型？</h1>
+    <p>固定问题和候选模型，只改变程序令牌的权限，观察调度结果。</p>
+  </div><button id="reset" class="text">↺　重置示例</button></div>
+  <div class="layout">
+    <section class="inputs panel">
+      <h2>请求条件</h2>
+      <div id="examples" class="samples"><button data-kind="code">代码生成</button><button data-kind="pii">含联系方式</button><button data-kind="long">长文本</button></div>
+      <label for="text" class="sr">请求文本</label>
+      <textarea id="text" maxlength="1200" rows="3" spellcheck="false"></textarea>
+      <label for="protocol">程序入口</label>
+      <select id="protocol">
+        <option value="responses">Codex · Responses</option>
+        <option value="messages">Claude Code · Messages</option>
+        <option value="chat">企业应用 · Chat Completions</option>
+      </select>
+      <fieldset><legend>程序令牌权限</legend>
+        <div id="scope" class="seg"><button data-val="narrow">仅 1 个</button><button data-val="team">放行 3 个</button><button data-val="empty">无权限</button></div>
+      </fieldset>
+      <fieldset><legend>调度模式</legend>
+        <div id="mode" class="seg"><button data-val="auto">自动</button><button data-val="private">保密</button><button data-val="fixed">指定</button></div>
+      </fieldset>
+      <select aria-label="指定模型" id="pinned" hidden>
+        <option value="qwen2.5-coder-1.5b-instruct">Qwen2.5 Coder 1.5B</option>
+        <option value="qwen2.5-0.5b-instruct">Qwen2.5 0.5B</option>
+        <option value="qwen2.5-1.5b-instruct">Qwen2.5 1.5B</option>
+      </select>
+      <label class="check"><input type="checkbox" id="degraded">模拟编程模型连续两次限流</label>
+      <button class="primary" id="run">重新推演 <span>→</span></button>
+      <small>仅使用示例规则，不发往模型，不修改实际授权。</small>
+    </section>
+    <div class="out">
+      <div role="alert" id="err" hidden></div>
+      <section class="panel result" id="result">
+        <div class="row"><h2>调度对比</h2><span id="tag"></span></div>
+        <div class="routes">
+          <article>
+            <div class="row"><b><span class="key">A</span>网页端</b><small>对照组</small></div>
+            <div class="count" id="webcount"></div>
+            <h3 id="webmodel"></h3><p id="webreason"></p>
+          </article>
+          <article>
+            <div class="row"><b><span class="key">B</span>程序端</b><small id="client"></small></div>
+            <div class="count" id="apicount"></div>
+            <h3 id="apimodel"></h3><p id="apireason"></p>
+          </article>
+        </div>
+        <div class="insight" aria-live="polite"><div><b id="verdict"></b><p id="explain"></p></div><button id="change"></button></div>
+      </section>
+      <section id="detail" class="panel detail">
+        <div class="tabs" id="tabs">
+          <button data-val="matrix">模型筛选</button><button data-val="mask">脱敏预览</button><button data-val="payload">协议转换</button>
+        </div>
+        <div id="matrix">
+          <div class="scroll"><table><thead><tr><th>模型</th><th>适用任务</th><th>网页端</th><th>程序端</th></tr></thead><tbody id="rows"></tbody></table></div>
+          <button id="more" class="text"></button>
+        </div>
+        <div id="mask" hidden><h4>规则处理后的输入</h4><pre id="masked"></pre><p id="masktip"></p></div>
+        <div id="payload" hidden><h4 id="from"></h4><pre id="native"></pre><h4>统一请求 · /v1/chat/completions</h4><pre id="output"></pre></div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="guide"><h2>一分钟复现</h2>
+  <p>① 用默认问题比较两条路径。网页端可从全部示例模型中选择，程序端只允许一个通用模型。</p>
+  <p>② 切换到“放行 3 个”。现在编程模型也在允许范围内，两端选择相同。再切换到“指定”和“仅 1 个”，验证越权时会直接停止。</p>
+  <p>③ 选择“含联系方式”，查看脱敏前后区别。只放虚构内容，示例规则无法识别所有隐私信息。</p>
+  <p>这里使用合成的授权和性能快照。实际可用模型由服务端决定。需要连接自己的本机 New API 时，请看仓库中的 probe.py。</p>
+  <form method="dialog"><button class="primary">知道了</button></form>
+</dialog>
+</body></html>
