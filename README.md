@@ -31,8 +31,8 @@
 需要 Python 3.10 或更高版本。只用标准库。网页推演用的是合成的授权、模型特征和耗时数据，不需要密钥、模型权重或数据库。
 
 ```bash
-git clone https://github.com/tanghl01/new-api-route-lab.git
-cd new-api-route-lab
+git clone https://github.com/tanghl01/RouteLens.git
+cd RouteLens
 python server.py
 ```
 
